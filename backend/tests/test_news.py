@@ -1,27 +1,31 @@
 import asyncio
+from datetime import datetime, timezone
 from types import SimpleNamespace
 
+import pytest
 from sqlalchemy import select
 
-from app.models import NewsItem
+from app.models import AppState, NewsItem
 from app.modules.ai.service import AIUnavailable
 from app.modules.news import service as news_service
 
 
-def test_demo_news_filter_keeps_only_safe_local_topics():
-    candidates = [
-        {"title": "В Карелии открылась выставка о природе", "summary": ""},
-        {"title": "В Петрозаводске произошло ДТП", "summary": ""},
-        {"title": "В Карелии пройдёт концерт (16+)", "summary": "Культура"},
-        {"title": "В городе изменили график приёма", "summary": ""},
-    ]
+def test_explicit_age_mark_and_violent_topics_are_rejected_before_model_review():
+    assert news_service._explicitly_unsuitable({"title": "В Карелии пройдёт концерт (16+)", "summary": ""})
+    assert news_service._explicitly_unsuitable({"title": "В Петрозаводске произошло ДТП", "summary": ""})
+    assert not news_service._explicitly_unsuitable({"title": "Откроется выставка о природе Карелии", "summary": ""})
 
-    assert news_service._demo_safe_news_ids(candidates) == {0}
+
+def test_failed_legacy_attempt_does_not_block_a_new_refresh(db_session):
+    now = datetime.now(timezone.utc)
+    db_session.add(AppState(key="news_review_last_attempt", value=now.isoformat(), updated_at=now))
+    db_session.commit()
+
+    news_service._check_refresh_interval(db_session, SimpleNamespace(news_refresh_seconds=21600))
 
 
 def test_news_refresh_uses_model_review_and_rejects_explicit_age_mark(db_session, monkeypatch):
-    settings = SimpleNamespace(news_rss_urls="https://ptzgovorit.ru/rss.xml", effective_demo_mode=False,
-                               news_refresh_seconds=21600)
+    settings = SimpleNamespace(news_rss_urls="https://ptzgovorit.ru/rss.xml", news_refresh_seconds=21600)
     xml = """<?xml version="1.0" encoding="UTF-8"?>
     <rss version="2.0"><channel><title>Петрозаводск говорит</title>
       <item><guid>safe-1</guid><title>В Карелии откроют выставку о природе</title>
@@ -61,11 +65,11 @@ def test_news_refresh_uses_model_review_and_rejects_explicit_age_mark(db_session
     monkeypatch.setattr(news_service, "classify_child_safe_news", review)
 
     changed = asyncio.run(news_service.refresh_news(db_session))
-    repeated = asyncio.run(news_service.refresh_news(db_session))
+    with pytest.raises(news_service.NewsRefreshRateLimited):
+        asyncio.run(news_service.refresh_news(db_session))
     saved = db_session.scalars(select(NewsItem)).all()
 
     assert changed == 1
-    assert repeated == 0
     assert reviewed["calls"] == 1
     assert len(saved) == 1
     assert saved[0].title == "В Карелии откроют выставку о природе"
@@ -73,8 +77,7 @@ def test_news_refresh_uses_model_review_and_rejects_explicit_age_mark(db_session
 
 
 def test_news_cache_is_unchanged_when_model_moderation_fails(db_session, monkeypatch):
-    settings = SimpleNamespace(news_rss_urls="https://ptzgovorit.ru/rss.xml", effective_demo_mode=False,
-                               news_refresh_seconds=21600)
+    settings = SimpleNamespace(news_rss_urls="https://ptzgovorit.ru/rss.xml", news_refresh_seconds=21600)
     xml = """<rss version="2.0"><channel><title>Карелия</title><item>
       <guid>candidate</guid><title>В Петрозаводске откроется музейная выставка</title>
       <description>Новое культурное событие.</description><link>https://ptzgovorit.ru/news/candidate</link>
@@ -106,5 +109,7 @@ def test_news_cache_is_unchanged_when_model_moderation_fails(db_session, monkeyp
     monkeypatch.setattr(news_service.httpx, "AsyncClient", FakeClient)
     monkeypatch.setattr(news_service, "classify_child_safe_news", unavailable)
 
-    assert asyncio.run(news_service.refresh_news(db_session)) == 0
+    with pytest.raises(AIUnavailable):
+        asyncio.run(news_service.refresh_news(db_session))
     assert not db_session.scalars(select(NewsItem)).all()
+    assert db_session.get(AppState, "news_last_success") is None

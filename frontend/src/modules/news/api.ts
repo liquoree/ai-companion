@@ -11,4 +11,4 @@ export interface NewsItem {
 }
 
 export const loadNews = () => api<{ items: NewsItem[]; source_available: boolean }>('/news')
-export const refreshNews = () => api<{ updated: number; items: NewsItem[] }>('/news/refresh', { method: 'POST' })
+export const refreshNews = () => api<{ updated: number; items: NewsItem[]; message: string }>('/news/refresh', { method: 'POST' })

@@ -41,7 +41,7 @@ async def _create_proactive_message(db: Session, force: bool = False) -> Message
     if not (time(8, 0) <= local_now.time() < time(23, 0)):
         return None
 
-    interval = settings.demo_proactive_interval_seconds if settings.effective_demo_mode else settings.proactive_interval_seconds
+    interval = settings.proactive_interval_seconds
     last_value = _state(db, "proactive_last_attempt", "")
     if last_value and not force:
         try:
@@ -140,4 +140,4 @@ async def scheduler_loop() -> None:
         except Exception:
             # Keep the application alive if a background source or provider fails.
             pass
-        await asyncio.sleep(20 if settings.effective_demo_mode else 60)
+        await asyncio.sleep(60)

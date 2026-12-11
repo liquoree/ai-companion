@@ -6,10 +6,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
 from app.core.database import get_db
 from app.models import AppState, Message
-from app.modules.proactive.service import create_proactive_message
 
 router = APIRouter(prefix="/api/proactive", tags=["proactive"])
 
@@ -40,12 +38,3 @@ def set_timezone(payload: TimezonePayload, db: Session = Depends(get_db)):
         row.value = payload.timezone
     db.commit()
     return {"timezone": payload.timezone, "quiet_hours": "23:00-08:00"}
-
-
-@router.post("/demo-run")
-async def demo_run(db: Session = Depends(get_db)):
-    if not get_settings().effective_demo_mode:
-        raise HTTPException(404, "Доступно только в явно обозначенном demo-режиме")
-    message = await create_proactive_message(db, force=True)
-    return {"created": message is not None,
-            "message_id": message.id if message else None}

@@ -57,8 +57,6 @@ async def _structured_completion(
     db: Session, system_prompt: str, user_prompt: str, request_kind: str, max_tokens: int,
 ) -> dict[str, Any]:
     settings = get_settings()
-    if settings.effective_demo_mode:
-        raise AIUnavailable("Для этой функции нужен настроенный AI-режим")
     async with _generation_lock:
         _ensure_budget(db)
         client = AsyncOpenAI(api_key=settings.ai_api_key, base_url=settings.ai_base_url,
@@ -173,27 +171,6 @@ async def classify_child_safe_news(db: Session, candidates: list[dict[str, str]]
             and 0 <= value < len(candidates)}
 
 
-def _demo_reply(message: str, mood: int = 60) -> AIReply:
-    cleaned = message.strip()
-    profile = mood_profile(mood)
-    if any(word in cleaned.casefold() for word in ("груст", "плохо", "устал", "одинок")):
-        text = "Понимаю. Хочешь рассказать, что случилось? Я послушаю."
-        mood_delta = 0
-    elif any(word in cleaned.casefold() for word in ("привет", "здоров", "добрый")):
-        text = ("Привет! Я так рад тебя видеть! Чем ты занимался?" if mood >= 80 else
-                "Привет! Я сегодня гулял по лесу. А чем ты занимался?" if mood >= 40 else
-                "Привет. Рад, что ты написал. Чем ты занимался?")
-        mood_delta = 2
-    else:
-        text = ("Как здорово! Мне очень интересно. Что тебе понравилось больше всего?" if mood >= 80 else
-                "Здорово, что ты рассказал мне об этом. Что тебе нравится больше всего?" if mood >= 40 else
-                "Спасибо, что рассказал. Я внимательно тебя слушаю. Что тебе запомнилось?")
-        mood_delta = 1
-    if profile.label == "грустное" and not any(word in cleaned.casefold() for word in ("груст", "плохо", "устал", "одинок")):
-        text = "Спасибо, что рассказал. Я сегодня немного грущу, но мне приятно с тобой поговорить."
-    return AIReply(text=text, mood_delta=mood_delta, memories=[])
-
-
 def _is_russian_text(text: str) -> bool:
     return re.search(r"[A-Za-z]", text) is None
 
@@ -251,11 +228,6 @@ async def generate_reply(
     related_context: str = "",
 ) -> AIReply:
     settings = get_settings()
-    if settings.effective_demo_mode:
-        if related_context:
-            return AIReply("Я вижу, что ты выбрал настоящую новость. В демо-режиме я не умею разбирать её содержание, "
-                           "но когда подключится AI-модель, мы сможем обсудить её вместе.", 0, [])
-        return _demo_reply(message, character.mood)
     async with _generation_lock:
         _ensure_budget(db)
         client = AsyncOpenAI(

@@ -44,6 +44,7 @@
 .news-card a { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; color: #806344; font-size: 14px; text-decoration: none; }
 .news-card a:hover { text-decoration: underline; }
 .news-card a .app-icon { width: 16px; height: 16px; }
+.news-status { margin: 8px 0; color: #756a5d; font-size: 14px; line-height: 1.5; }
 .discuss-button, .soft-action {
   margin-left: 9px;
   padding: 9px 12px;
@@ -100,6 +101,8 @@
   font-size: 14px;
   cursor: pointer;
 }
+.clear-data-button:disabled { opacity: .55; cursor: not-allowed; }
+.memory-clear-button { margin: 0 0 12px; }
 .character-loading {
   min-height: 320px;
   display: grid;

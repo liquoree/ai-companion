@@ -26,7 +26,6 @@ def test_structured_json_parser_accepts_fenced_json():
 
 def test_configured_ai_path_uses_provider_and_records_usage_without_network(db_session, monkeypatch):
     settings = SimpleNamespace(
-        effective_demo_mode=False,
         ai_api_key="test-key",
         ai_base_url="https://example.invalid/v1",
         ai_timeout_seconds=5,
@@ -67,7 +66,7 @@ def test_configured_ai_path_uses_provider_and_records_usage_without_network(db_s
 
 def test_daily_story_is_generated_with_character_context_and_bounded_mood_delta(db_session, monkeypatch):
     settings = SimpleNamespace(
-        effective_demo_mode=False, ai_api_key="test-key", ai_base_url="https://example.invalid/v1",
+        ai_api_key="test-key", ai_base_url="https://example.invalid/v1",
         ai_timeout_seconds=5, ai_model="test-model", ai_max_tokens=320, ai_budget_rub=10,
         ai_input_price_rub_per_million=2, ai_output_price_rub_per_million=4,
     )
@@ -111,7 +110,7 @@ def test_daily_story_is_generated_with_character_context_and_bounded_mood_delta(
 
 def test_news_classification_returns_only_valid_safe_ids(db_session, monkeypatch):
     settings = SimpleNamespace(
-        effective_demo_mode=False, ai_api_key="test-key", ai_base_url="https://example.invalid/v1",
+        ai_api_key="test-key", ai_base_url="https://example.invalid/v1",
         ai_timeout_seconds=5, ai_model="test-model", ai_max_tokens=320, ai_budget_rub=10,
         ai_input_price_rub_per_million=2, ai_output_price_rub_per_million=4,
     )

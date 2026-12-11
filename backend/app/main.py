@@ -21,6 +21,9 @@ from app.modules.system.router import router as system_router
 
 
 def initialize_database() -> None:
+    settings = get_settings()
+    if not settings.ai_api_key.strip():
+        raise RuntimeError("AI_API_KEY не задан. Укажите ключ в backend/.env для запуска приложения.")
     command.upgrade(Config("alembic.ini"), "head")
     with SessionLocal() as db:
         character = db.query(Character).first()

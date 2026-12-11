@@ -20,7 +20,7 @@ describe('chat message flow and archive', () => {
       if (init?.method === 'POST') return jsonResponse({
         user_message: { id: 1, role: 'user', content: 'Привет!', kind: 'chat', status: 'complete', created_at: null },
         reply: { id: 2, role: 'assistant', content: 'Привет, я Луми!', kind: 'chat', status: 'complete', created_at: null },
-        mood: 62, mood_reason: 'Разговор', demo_mode: true, estimated_spend_rub: 0,
+        mood: 62, mood_reason: 'Разговор', estimated_spend_rub: 0,
       })
       if (url === '/api/chats/current') return jsonResponse(firstChat)
       if (url.includes('/messages')) return emptyMessagePage()
@@ -28,7 +28,7 @@ describe('chat message flow and archive', () => {
     })
     vi.stubGlobal('fetch', fetchMock)
     const onMoodChange = vi.fn()
-    render(<ChatPanel onMoodChange={onMoodChange} demoMode newsContext={null} onNewsContextUsed={vi.fn()} />)
+    render(<ChatPanel onMoodChange={onMoodChange} newsContext={null} onNewsContextUsed={vi.fn()} />)
 
     fireEvent.change(screen.getByLabelText('Сообщение Луми'), { target: { value: 'Привет!' } })
     await waitFor(() => expect(screen.getByLabelText('Отправить сообщение')).toBeEnabled())
@@ -50,7 +50,7 @@ describe('chat message flow and archive', () => {
       return Promise.resolve(jsonResponse({ days: [] }))
     })
     vi.stubGlobal('fetch', fetchMock)
-    render(<ChatPanel onMoodChange={vi.fn()} demoMode={false} newsContext={null} onNewsContextUsed={vi.fn()} />)
+    render(<ChatPanel onMoodChange={vi.fn()} newsContext={null} onNewsContextUsed={vi.fn()} />)
 
     fireEvent.change(screen.getByLabelText('Сообщение Луми'), { target: { value: 'Скажи, чем ты занимаешься?' } })
     await waitFor(() => expect(screen.getByLabelText('Отправить сообщение')).toBeEnabled())
@@ -64,7 +64,7 @@ describe('chat message flow and archive', () => {
       finishPost?.(jsonResponse({
         user_message: { id: 1, role: 'user', content: 'Скажи, чем ты занимаешься?', kind: 'chat', status: 'complete', created_at: null },
         reply: { id: 2, role: 'assistant', content: 'Ответ уже готов', kind: 'chat', status: 'complete', created_at: null },
-        mood: 60, mood_reason: 'Разговор', demo_mode: true, estimated_spend_rub: 0,
+        mood: 60, mood_reason: 'Разговор', estimated_spend_rub: 0,
       }))
     })
 
@@ -85,7 +85,7 @@ describe('chat message flow and archive', () => {
       return jsonResponse({ days: [] })
     })
     vi.stubGlobal('fetch', fetchMock)
-    render(<ChatPanel onMoodChange={vi.fn()} demoMode newsContext={null} onNewsContextUsed={vi.fn()} />)
+    render(<ChatPanel onMoodChange={vi.fn()} newsContext={null} onNewsContextUsed={vi.fn()} />)
 
     fireEvent.click(await screen.findByRole('tab', { name: 'Прошлые дни' }))
     fireEvent.click(await screen.findByRole('gridcell', { name: /10 декабря 2026/ }))

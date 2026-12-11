@@ -12,7 +12,6 @@ export interface SendResult {
   reply: ChatMessage
   mood: number
   mood_reason: string
-  demo_mode: boolean
   estimated_spend_rub: number
 }
 

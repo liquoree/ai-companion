@@ -118,7 +118,6 @@ async def _send_message(conversation_id: int, payload: SendMessage, db: Session)
     db.refresh(assistant_message)
     return {"user_message": _serialize(user_message), "reply": _serialize(assistant_message),
             "mood": character.mood, "mood_reason": character.mood_reason,
-            "demo_mode": get_settings().effective_demo_mode,
             "estimated_spend_rub": round(estimated_spend(db), 5)}
 
 

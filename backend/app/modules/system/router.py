@@ -14,8 +14,7 @@ router = APIRouter(prefix="/api", tags=["app"])
 @router.get("/health")
 def health():
     settings = get_settings()
-    return {"status": "ok", "demo_mode": settings.effective_demo_mode,
-            "ai_configured": bool(settings.ai_api_key.strip())}
+    return {"status": "ok", "ai_configured": bool(settings.ai_api_key.strip())}
 
 
 @router.get("/overview")
@@ -26,8 +25,8 @@ def overview(db: Session = Depends(get_db)):
     memories = db.scalar(select(func.count(Memory.id))) or 0
     rows = db.scalars(select(Adaptation)).all()
     timezone_row = db.get(AppState, "timezone")
-    return {"demo_mode": settings.effective_demo_mode, "ai_configured": bool(settings.ai_api_key.strip()),
-            "model": settings.ai_model, "estimated_spend_rub": round(estimated_spend(db), 5),
+    return {"ai_configured": bool(settings.ai_api_key.strip()), "model": settings.ai_model,
+            "estimated_spend_rub": round(estimated_spend(db), 5),
             "budget_rub": settings.ai_budget_rub, "message_count": messages,
             "memory_count": memories, "mood": character.mood if character else 60,
             "adaptation": {row.key: {"value": row.value, "reason": row.reason} for row in rows},

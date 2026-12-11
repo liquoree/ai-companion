@@ -11,7 +11,7 @@ import { AppIcon } from '../shared/AppIcon'
 import type { AppIconName } from '../shared/AppIcon'
 
 type Section = 'chat' | 'profile' | 'diary' | 'news' | 'memory' | 'settings'
-type Overview = { demo_mode: boolean; ai_configured: boolean; mood: number; memory_count: number; message_count: number; estimated_spend_rub: number; budget_rub: number }
+type Overview = { model: string; mood: number; memory_count: number; message_count: number; estimated_spend_rub: number; budget_rub: number }
 const CharacterPanel = lazy(() => import('../modules/character/CharacterPanel').then((module) => ({ default: module.CharacterPanel })))
 
 const nav: Array<{ key: Section; label: string; icon: AppIconName }> = [
@@ -36,6 +36,7 @@ export function App() {
   const [adaptation, setAdaptation] = useState<AdaptationState | null>(null)
   const [panelError, setPanelError] = useState('')
   const [refreshing, setRefreshing] = useState(false)
+  const [newsStatus, setNewsStatus] = useState('')
 
   useEffect(() => {
     api<Overview>('/overview').then(setOverview).catch(() => undefined)
@@ -61,13 +62,31 @@ export function App() {
   async function doRefreshNews() {
     setRefreshing(true)
     setPanelError('')
-    try { setNews((await refreshNews()).items) } catch (error) { setPanelError(error instanceof Error ? error.message : 'Источник новостей недоступен') }
+    setNewsStatus('')
+    try {
+      const result = await refreshNews()
+      setNews(result.items)
+      setNewsStatus(result.message)
+    } catch (error) {
+      setPanelError(error instanceof Error ? error.message : 'Источник новостей недоступен')
+    }
     finally { setRefreshing(false) }
   }
 
   async function removeMemory(id: number) {
     await api(`/memories/${id}`, { method: 'DELETE' })
     setMemories((current) => current.filter((item) => item.id !== id))
+  }
+
+  async function clearMemories() {
+    if (!memories.length || !window.confirm('Полностью очистить память Луми? Переписка останется, но сохранённые факты будут удалены.')) return
+    setPanelError('')
+    try {
+      await api('/memories', { method: 'DELETE' })
+      setMemories([])
+    } catch (error) {
+      setPanelError(error instanceof Error ? error.message : 'Не удалось очистить память')
+    }
   }
 
   async function setPreference(key: AdaptationKey, value: number) {
@@ -80,11 +99,6 @@ export function App() {
   async function resetPreferences() {
     await resetAdaptation()
     setAdaptation(await loadAdaptation())
-  }
-
-  async function demoProactive() {
-    const result = await api<{ created: boolean }>('/proactive/demo-run', { method: 'POST' })
-    setPanelError(result.created ? 'Луми отправил самостоятельное сообщение. Оно появится в чате.' : 'Сейчас сообщение создать не удалось: проверьте тихие часы и дневной лимит.')
   }
 
   return (
@@ -109,7 +123,7 @@ export function App() {
               <button role="tab" aria-selected={mobileView === 'lumi'} className={mobileView === 'lumi' ? 'active' : ''} onClick={() => setMobileView('lumi')}>Луми</button>
             </div>
             <div className={`main-grid mobile-${mobileView}`}>
-              <ChatPanel onMoodChange={changeMood} demoMode={overview?.demo_mode ?? true}
+              <ChatPanel onMoodChange={changeMood}
                 newsContext={newsContext} onNewsContextUsed={() => setNewsContext(null)} />
               <div className="character-column">
                 <Suspense fallback={<div className="character-loading">Луми готовится выйти на сцену…</div>}>
@@ -124,8 +138,7 @@ export function App() {
               Вернуться в чат
             </button>
             {section === 'diary' && <>
-              <div className="section-heading"><span><AppIcon name="book" /></span><div><h1>Дневник Луми</h1><p>Маленькие истории из жизни лисёнка</p></div></div>
-              <p className="fiction-note">Это вымышленные истории Луми. Реальные новости находятся отдельно.</p>
+              <div className="section-heading"><span><AppIcon name="book" /></span><div><h1>Что нового у Луми?</h1><p>Луми делится тем, как проходят его дни в Карелии</p></div></div>
               {events.map((event) => <article className="story-card" key={event.id}><time>{event.event_date}</time><h2>{event.title}</h2><p>{event.detail}</p></article>)}
               {!events.length && !panelError && <p className="empty-state">Новая история появится сегодня.</p>}
             </>}
@@ -141,11 +154,13 @@ export function App() {
             {section === 'news' && <>
               <div className="section-heading"><span><AppIcon name="sun" /></span><div><h1>Интересное вокруг</h1><p>Новости науки и природы из настоящих источников</p></div></div>
               <button className="soft-action" onClick={() => void doRefreshNews()} disabled={refreshing}>{refreshing ? 'Проверяю…' : 'Обновить ленту'}</button>
+              {newsStatus && <p className="news-status" role="status">{newsStatus}</p>}
               {news.map((item) => <article className="news-card" key={item.id}><div className="news-source">{item.source} · {item.published_at ? new Date(item.published_at).toLocaleDateString('ru-RU') : 'дата не указана'}</div><h2>{item.title}</h2><p>{item.summary || 'Откройте источник, чтобы прочитать материал.'}</p><a href={item.url} target="_blank" rel="noreferrer">Перейти к источнику <AppIcon name="external" /></a><button className="discuss-button" onClick={() => { setNewsContext(item); setSection('chat') }}>Обсудить с Луми</button></article>)}
-              {!news.length && !panelError && <p className="empty-state">Пока нет загруженных новостей. Нажмите «Обновить ленту».</p>}
+              {!news.length && !panelError && !newsStatus && <p className="empty-state">Пока нет загруженных новостей. Нажмите «Обновить ленту».</p>}
             </>}
             {section === 'memory' && <>
               <div className="section-heading"><span><AppIcon name="heart" /></span><div><h1>Что Луми запомнил</h1><p>Важные факты, которые помогают продолжить разговор</p></div></div>
+              <button className="clear-data-button memory-clear-button" onClick={() => void clearMemories()} disabled={!memories.length}>Очистить память полностью</button>
               {memories.map((item) => <article className="memory-card" key={item.id}><span className="memory-category">{item.category === 'event' ? 'Событие' : item.category === 'interest' ? 'Интерес' : 'Факт'}</span><p>{item.fact}</p><button onClick={() => void removeMemory(item.id)} aria-label="Удалить воспоминание"><AppIcon name="close" /></button></article>)}
               {!memories.length && !panelError && <p className="empty-state">Пока нет воспоминаний. Расскажи Луми о своих интересах.</p>}
             </>}
@@ -156,7 +171,7 @@ export function App() {
                 return <label className="setting-card" key={key}><span>{labels[key]}</span><output>{Math.round(item.value * 100)}%</output><input type="range" min="0" max="100" value={Math.round(item.value * 100)} onChange={(event) => void setPreference(key, Number(event.target.value) / 100)} /><small>{item.reason}</small></label>
               })}
               <button className="soft-action" onClick={() => void resetPreferences()}>Сбросить настройки общения</button>
-              {overview && <div className="diagnostic-card"><h2>Подключение и расход AI</h2><p>{overview.demo_mode ? (overview.ai_configured ? 'Демо-режим включён — модель сейчас не вызывается.' : 'Ключ не найден — ответы работают в демо-режиме.') : 'Ключ найден — ответы создаёт AI-модель.'}</p><p>Сообщения: {overview.message_count ?? '—'} · Воспоминания: {overview.memory_count}</p><p>Расход AI: {overview.estimated_spend_rub} ₽ из лимита {overview.budget_rub} ₽</p><p>Настроение Луми: {overview.mood}/100</p><button className="soft-action" onClick={() => void demoProactive()}>Проверить самостоятельное сообщение</button></div>}
+              {overview && <div className="diagnostic-card"><h2>Подключение и расход AI</h2><p>Ответы создаёт модель {overview.model}.</p><p>Сообщения: {overview.message_count ?? '—'} · Воспоминания: {overview.memory_count}</p><p>Расход AI: {overview.estimated_spend_rub} ₽ из лимита {overview.budget_rub} ₽</p><p>Настроение Луми: {overview.mood}/100</p></div>}
               <p className="safety-note">Луми — вымышленный ИИ-персонаж, а не психологический помощник. Не делись секретами и личными данными.</p>
               <button className="clear-data-button" onClick={async () => {
                 if (!window.confirm('Удалить историю переписки, память, события и настройки общения?')) return

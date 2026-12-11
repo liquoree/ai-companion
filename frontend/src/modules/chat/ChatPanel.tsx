@@ -16,7 +16,6 @@ import { AppIcon } from '../../shared/AppIcon'
 
 interface Props {
   onMoodChange: (mood: number) => void
-  demoMode: boolean
   newsContext: NewsItem | null
   onNewsContextUsed: () => void
 }
@@ -45,7 +44,7 @@ function BackIcon() {
   return <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m12.5 4.5-5.5 5.5 5.5 5.5M7.5 10H17" /></svg>
 }
 
-export function ChatPanel({ onMoodChange, demoMode, newsContext, onNewsContextUsed }: Props) {
+export function ChatPanel({ onMoodChange, newsContext, onNewsContextUsed }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
@@ -251,7 +250,6 @@ export function ChatPanel({ onMoodChange, demoMode, newsContext, onNewsContextUs
       </header>
 
       {archiveView === 'chat' ? <>
-        {demoMode && <div className="demo-banner">Демо-режим · ответы без подключения AI-модели</div>}
         {newsContext && <div className="news-context-pill">Обсуждаем новость: {newsContext.title}<button type="button" onClick={onNewsContextUsed} aria-label="Убрать новость из контекста"><AppIcon name="close" /></button></div>}
         <div className="messages" aria-live="polite">
           {hasOlderMessages && <button className="load-older-button" type="button" onClick={() => void loadOlder()} disabled={loadingOlder}>

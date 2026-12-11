@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -22,3 +22,10 @@ def delete_memory(memory_id: int, db: Session = Depends(get_db)):
         db.delete(item)
         db.commit()
     return {"deleted": True}
+
+
+@router.delete("")
+def clear_memories(db: Session = Depends(get_db)):
+    result = db.execute(delete(Memory))
+    db.commit()
+    return {"deleted": result.rowcount or 0}

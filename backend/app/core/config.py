@@ -23,18 +23,11 @@ class Settings(BaseSettings):
     ai_output_price_rub_per_million: float = Field(default=46.48, ge=0)
     database_url: str = "sqlite:///./ai_companion.db"
     app_timezone: str = "Europe/Moscow"
-    demo_mode: bool = True
-    demo_proactive_interval_seconds: int = Field(default=60, ge=10, le=86400)
     proactive_interval_seconds: int = Field(default=21600, ge=21600, le=604800)
     proactive_max_per_day: int = Field(default=2, ge=1, le=2)
     news_rss_urls: str = "https://ptzgovorit.ru/rss.xml"
     news_refresh_seconds: int = Field(default=21600, ge=300, le=604800)
     frontend_origin: str = "http://localhost:5173"
-
-    @property
-    def effective_demo_mode(self) -> bool:
-        return self.demo_mode or not self.ai_api_key.strip()
-
 
 @lru_cache
 def get_settings() -> Settings:

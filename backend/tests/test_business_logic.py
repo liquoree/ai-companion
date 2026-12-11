@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 
 from app.models import Character, LifeEvent, Memory, Message
-from app.modules.ai.service import AIReply, DailyStory, _demo_reply
+from app.modules.ai.service import AIReply, DailyStory
 from app.modules.chat import router as chat_module
 from app.modules.character.router import mood_label
 from app.modules.character.mood import mood_profile
@@ -19,23 +19,6 @@ def test_mood_labels_are_explainable():
     ]
     assert mood_profile(-10).label == "грустное"
     assert mood_profile(110).label == "радостное"
-
-
-def test_demo_response_is_explicitly_a_rule_based_response():
-    answer = _demo_reply("Привет, Луми")
-    assert "Привет" in answer.text
-    assert answer.mood_delta == 2
-    assert answer.memories == []
-
-
-def test_demo_tone_follows_lumis_mood_and_user_distress_takes_priority():
-    low = _demo_reply("Я ходил гулять", mood=15)
-    high = _demo_reply("Я ходил гулять", mood=90)
-    empathetic = _demo_reply("Мне грустно", mood=90)
-
-    assert "немного грущу" in low.text
-    assert "Как здорово" in high.text
-    assert "Понимаю" in empathetic.text
 
 
 def test_ai_prompt_explains_mood_range_without_burdening_child(db_session):
