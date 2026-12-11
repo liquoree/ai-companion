@@ -4,20 +4,13 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.models import Character, MoodEvent
+from app.modules.character.mood import mood_profile
 
 router = APIRouter(prefix="/api/character", tags=["character"])
 
 
 def mood_label(value: int) -> str:
-    if value >= 75:
-        return "радостное"
-    if value >= 55:
-        return "спокойное"
-    if value >= 40:
-        return "нейтральное"
-    if value >= 25:
-        return "задумчивое"
-    return "уставшее"
+    return mood_profile(value).label
 
 
 @router.get("")

@@ -7,15 +7,18 @@ from app.models import Character, LifeEvent, Memory, Message
 from app.modules.ai.service import AIReply, _demo_reply
 from app.modules.chat import router as chat_module
 from app.modules.character.router import mood_label
+from app.modules.character.mood import mood_profile
 from app.modules.life_events.service import advance_story
 from app.modules.proactive import service as proactive_service
 
 
 def test_mood_labels_are_explainable():
-    assert mood_label(80) == "радостное"
-    assert mood_label(60) == "спокойное"
-    assert mood_label(45) == "нейтральное"
-    assert mood_label(30) == "задумчивое"
+    assert [mood_label(value) for value in (0, 24, 25, 39, 40, 59, 60, 79, 80, 100)] == [
+        "грустное", "грустное", "задумчивое", "задумчивое", "нейтральное",
+        "нейтральное", "спокойное", "спокойное", "радостное", "радостное",
+    ]
+    assert mood_profile(-10).label == "грустное"
+    assert mood_profile(110).label == "радостное"
 
 
 def test_demo_response_is_explicitly_a_rule_based_response():
@@ -23,6 +26,26 @@ def test_demo_response_is_explicitly_a_rule_based_response():
     assert "Привет" in answer.text
     assert answer.mood_delta == 2
     assert answer.memories == []
+
+
+def test_demo_tone_follows_lumis_mood_and_user_distress_takes_priority():
+    low = _demo_reply("Я ходил гулять", mood=15)
+    high = _demo_reply("Я ходил гулять", mood=90)
+    empathetic = _demo_reply("Мне грустно", mood=90)
+
+    assert "немного грущу" in low.text
+    assert "Как здорово" in high.text
+    assert "Понимаю" in empathetic.text
+
+
+def test_ai_prompt_explains_mood_range_without_burdening_child(db_session):
+    from app.modules.ai.service import _system_prompt
+
+    character = Character(mood=15)
+    prompt = _system_prompt(character, [], {})
+
+    assert "настроение 15/100 — грустное" in prompt
+    assert "Ребёнок не отвечает за твоё настроение" in prompt
 
 
 def test_daily_story_is_created_once(db_session):

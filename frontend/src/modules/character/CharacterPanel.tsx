@@ -55,8 +55,8 @@ export function CharacterPanel({ moodValue }: { moodValue?: number }) {
   }, [])
 
   const currentMood = moodValue ?? character?.mood ?? 60
-  const moodExpression: MoodState = currentMood >= 75 ? 'joy' : currentMood <= 35 ? 'sleepy' : currentMood <= 48 ? 'surprise' : 'calm'
-  const currentLabel = currentMood >= 75 ? 'Радостное' : currentMood >= 55 ? 'Спокойное' : currentMood >= 40 ? 'Нейтральное' : 'Задумчивое'
+  const moodExpression: MoodState = currentMood >= 80 ? 'joy' : currentMood <= 24 ? 'sleepy' : currentMood <= 39 ? 'surprise' : 'calm'
+  const currentLabel = currentMood >= 80 ? 'Радостное' : currentMood >= 60 ? 'Спокойное' : currentMood >= 40 ? 'Нейтральное' : currentMood >= 25 ? 'Задумчивое' : 'Грустное'
   const moodText = moods.find((item) => item.key === animation)?.label ?? currentLabel
 
   useEffect(() => {
