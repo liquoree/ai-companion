@@ -22,7 +22,7 @@ class Character(Base):
     traits: Mapped[str] = mapped_column(Text, default="добрый, любопытный, спокойный, иногда смешливый")
     interests: Mapped[str] = mapped_column(Text, default="природа Карелии, рисунки, озёра, интересные факты")
     friends: Mapped[str] = mapped_column(Text, default="Сойка Ийри и зайчонок Тапио")
-    activity: Mapped[str] = mapped_column(String(120), default="разглядывает карту лесных троп")
+    activity: Mapped[str] = mapped_column(String(120), default="гуляет по лесным тропам")
     mood: Mapped[int] = mapped_column(Integer, default=60)
     mood_reason: Mapped[str] = mapped_column(String(180), default="Начало нового дня")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

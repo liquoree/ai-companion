@@ -9,7 +9,7 @@ import { loadAdaptation, resetAdaptation, updateAdaptation } from '../modules/ad
 import type { AdaptationKey, AdaptationState } from '../modules/adaptation/api'
 
 type Section = 'chat' | 'profile' | 'diary' | 'news' | 'memory' | 'settings'
-type Overview = { demo_mode: boolean; mood: number; memory_count: number; message_count: number; estimated_spend_rub: number; budget_rub: number }
+type Overview = { demo_mode: boolean; ai_configured: boolean; mood: number; memory_count: number; message_count: number; estimated_spend_rub: number; budget_rub: number }
 const CharacterPanel = lazy(() => import('../modules/character/CharacterPanel').then((module) => ({ default: module.CharacterPanel })))
 
 const nav: Array<{ key: Section; label: string; icon: string }> = [
@@ -98,10 +98,9 @@ export function App() {
         <nav className="side-nav" aria-label="Разделы">
           {nav.map((item) => <button key={item.key} className={section === item.key ? 'selected' : ''}
             onClick={() => setSection(item.key)}><span>{item.icon}</span>{item.label}</button>)}
-          <div className="nav-bottom"><div className="tiny-fox">🦊</div><span>уютный уголок<br />Луми и тебя</span></div>
         </nav>
 
-        <div className="content-area">
+        <div className={`content-area ${section === 'chat' ? 'chat-content-area' : ''}`}>
           {section === 'chat' ? <>
             <div className="mobile-switch" role="tablist" aria-label="Показать">
               <button role="tab" aria-selected={mobileView === 'chat'} className={mobileView === 'chat' ? 'active' : ''} onClick={() => setMobileView('chat')}>Переписка</button>
@@ -114,11 +113,14 @@ export function App() {
                 <Suspense fallback={<div className="character-loading">Луми готовится выйти на сцену…</div>}>
                   <CharacterPanel moodValue={overview?.mood} />
                 </Suspense>
-                <div className="diary-teaser"><span>Из жизни Луми</span><p>«Сойка Ийри показала мне тропинку, которой нет на моей карте!»</p><button onClick={() => setSection('diary')}>Читать истории <span>→</span></button></div>
+                <div className="diary-teaser"><span>Из жизни Луми</span><p>«Сойка Ийри показала мне тихую тропу у ручья. Там так приятно журчит вода!»</p><button onClick={() => setSection('diary')}>Читать истории <span>→</span></button></div>
               </div>
             </div>
           </> : <section className="info-panel">
-            <button className="back-link" onClick={() => setSection('chat')}>← Вернуться к Луми</button>
+            <button className="back-link" onClick={() => setSection('chat')}>
+              <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M12.5 4.5 7 10l5.5 5.5M7.5 10H17" /></svg>
+              Вернуться в чат
+            </button>
             {section === 'diary' && <>
               <div className="section-heading"><span>✎</span><div><h1>Дневник Луми</h1><p>Маленькие истории из жизни лисёнка</p></div></div>
               <p className="fiction-note">Это вымышленные истории Луми. Реальные новости находятся отдельно.</p>
@@ -152,7 +154,7 @@ export function App() {
                 return <label className="setting-card" key={key}><span>{labels[key]}</span><output>{Math.round(item.value * 100)}%</output><input type="range" min="0" max="100" value={Math.round(item.value * 100)} onChange={(event) => void setPreference(key, Number(event.target.value) / 100)} /><small>{item.reason}</small></label>
               })}
               <button className="soft-action" onClick={() => void resetPreferences()}>Сбросить настройки общения</button>
-              {overview && <div className="diagnostic-card"><h2>Состояние демо</h2><p>Сообщения: {overview.message_count ?? '—'} · Воспоминания: {overview.memory_count}</p><p>Расход AI: {overview.estimated_spend_rub} ₽ из лимита {overview.budget_rub} ₽</p><p>Настроение Луми: {overview.mood}/100</p><button className="soft-action" onClick={() => void demoProactive()}>Проверить самостоятельное сообщение</button></div>}
+              {overview && <div className="diagnostic-card"><h2>Подключение и расход AI</h2><p>{overview.demo_mode ? (overview.ai_configured ? 'Демо-режим включён — модель сейчас не вызывается.' : 'Ключ не найден — ответы работают в демо-режиме.') : 'Ключ найден — ответы создаёт AI-модель.'}</p><p>Сообщения: {overview.message_count ?? '—'} · Воспоминания: {overview.memory_count}</p><p>Расход AI: {overview.estimated_spend_rub} ₽ из лимита {overview.budget_rub} ₽</p><p>Настроение Луми: {overview.mood}/100</p><button className="soft-action" onClick={() => void demoProactive()}>Проверить самостоятельное сообщение</button></div>}
               <p className="safety-note">Луми — вымышленный ИИ-персонаж, а не психологический помощник. Не делись секретами и личными данными.</p>
               <button className="clear-data-button" onClick={async () => {
                 if (!window.confirm('Удалить историю переписки, память, события и настройки общения?')) return

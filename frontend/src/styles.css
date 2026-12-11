@@ -15,10 +15,13 @@
 }
 
 * { box-sizing: border-box; }
+html, body, #root { width: 100%; height: 100%; }
 body {
   margin: 0;
   min-width: 320px;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   background: radial-gradient(ellipse at 68% 12%, #fcfaf3 0%, #f6f2e9 55%, #f1ebdf 100%);
 }
 button, textarea { font: inherit; }
@@ -26,14 +29,18 @@ button { color: inherit; }
 
 .app-shell {
   max-width: 1600px;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
   margin: 0 auto;
   padding: 0 40px;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 .topbar {
   height: 82px;
+  flex: 0 0 82px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -85,11 +92,12 @@ button { color: inherit; }
   color: #718162;
 }
 .app-main {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
   grid-template-columns: 154px minmax(0, 1fr);
   gap: 30px;
-  padding: 26px 0;
+  padding: 16px 0;
 }
 .side-nav { display: flex; flex-direction: column; gap: 5px; padding-top: 22px; }
 .side-nav button {
@@ -113,28 +121,11 @@ button { color: inherit; }
 .side-nav button:hover { background: #efe8dc; }
 .side-nav button.selected { background: #e8e7d8; color: #5e624e; font-weight: 700; }
 .side-nav button.selected span { color: #83916d; }
-.nav-bottom {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: auto;
-  margin-bottom: 12px;
-  color: #aaa092;
-  font-size: 10px;
-  line-height: 1.45;
-}
-.tiny-fox {
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border-radius: 11px;
-  background: #f0e5d4;
-  font-size: 16px;
-}
-.content-area { min-width: 0; }
+.content-area { min-width: 0; min-height: 0; overflow: auto; }
+.chat-content-area { overflow: hidden; }
 .main-grid {
-  min-height: calc(100vh - 166px);
+  height: 100%;
+  min-height: 0;
   display: grid;
   grid-template-columns: minmax(430px, 1.07fr) minmax(340px, .93fr);
   align-items: stretch;
@@ -147,8 +138,8 @@ button { color: inherit; }
   box-shadow: 0 12px 35px rgba(90, 71, 49, .045);
 }
 .chat-panel {
-  min-height: 560px;
-  max-height: calc(100vh - 166px);
+  min-height: 0;
+  max-height: none;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -190,6 +181,7 @@ button { color: inherit; }
 }
 .messages {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 13px;
@@ -276,9 +268,9 @@ button { color: inherit; }
 .character-panel { flex: 1; position: relative; display: flex; flex-direction: column; overflow: hidden; padding: 18px 20px 14px; }
 .scene-wrap {
   flex: 1;
-  height: 36vh;
-  min-height: 290px;
-  max-height: calc(100vh - 395px);
+  height: 31vh;
+  min-height: 260px;
+  max-height: calc(100dvh - 445px);
   position: relative;
   overflow: hidden;
   border-radius: 20px;
@@ -286,9 +278,9 @@ button { color: inherit; }
 }
 .scene-wrap canvas { display: block; }
 .character-caption { display: flex; align-items: center; justify-content: space-between; margin: 17px 3px 0; }
-.character-title { font: 800 24px Nunito, "Trebuchet MS", sans-serif; letter-spacing: -.7px; }
-.sparkle { color: #c39a61; font-size: 14px; vertical-align: 5px; }
-.character-place { margin-top: 1px; color: #9c8d7e; font-size: 10px; }
+.character-title { font: 800 30px Nunito, "Trebuchet MS", sans-serif; letter-spacing: -.7px; }
+.sparkle { color: #c39a61; font-size: 17px; vertical-align: 7px; }
+.character-place { margin-top: 2px; color: #9c8d7e; font-size: 12px; }
 .mood-pill {
   display: flex;
   align-items: center;
@@ -297,11 +289,14 @@ button { color: inherit; }
   border-radius: 99px;
   background: #edf0e4;
   color: #71805f;
-  font-size: 10px;
+  font-size: 12px;
   text-transform: capitalize;
 }
 .mood-pill .mood-dot { width: 6px; height: 6px; margin: 0; box-shadow: none; }
-.activity-note { margin: 11px 3px 8px; padding: 9px 11px; border-radius: 12px; background: #f5f0e5; color: #817361; font-size: 10px; }
+.activity-note { margin: 11px 3px 8px; padding: 10px 12px; border-radius: 12px; background: #f5f0e5; color: #817361; font-size: 12px; }
+.activity-note strong { color: #786953; }
+.animation-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 4px 3px 8px; color: #776754; font-size: 13px; font-weight: 700; }
+.animation-heading span { color: #a79a89; font-size: 11px; font-weight: 400; }
 .animation-row { display: flex; justify-content: space-between; gap: 6px; }
 .animation-button {
   flex: 1;
@@ -314,10 +309,10 @@ button { color: inherit; }
   transition: .18s ease;
 }
 .animation-button:hover, .animation-button.active { border-color: #d6ad88; background: #fbefe3; }
-.animation-button span { display: block; color: #bc7953; font-size: 16px; line-height: 1.2; }
-.animation-button small { display: block; margin-top: 3px; color: #938579; font-size: 8px; }
+.animation-button span { display: block; color: #bc7953; font-size: 20px; line-height: 1.2; }
+.animation-button small { display: block; margin-top: 4px; color: #938579; font-size: 11px; }
 .auto-button span { color: #829271; }
-.mood-reason { margin: 9px 3px 0; color: #aaa092; font-size: 9px; }
+.mood-reason { margin: 9px 3px 0; color: #8f8274; font-size: 11px; }
 .scene-mood-name {
   position: absolute;
   top: 28px;
@@ -326,14 +321,15 @@ button { color: inherit; }
   border-radius: 99px;
   background: #fff9edcc;
   color: #81694f;
-  font-size: 9px;
+  font-size: 11px;
   backdrop-filter: blur(8px);
 }
 .diary-teaser { padding: 14px 17px; background: #f5f0e5; }
-.diary-teaser > span { color: #b17d50; font-size: 9px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
-.diary-teaser p { margin: 6px 0 9px; color: #65584a; font: 600 11px/1.5 Nunito, "Trebuchet MS", sans-serif; }
-.diary-teaser button, .back-link { padding: 0; border: 0; background: transparent; color: #9b7856; font-size: 10px; cursor: pointer; }
+.diary-teaser > span { color: #b17d50; font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
+.diary-teaser p { margin: 6px 0 9px; color: #65584a; font: 600 12px/1.5 Nunito, "Trebuchet MS", sans-serif; }
+.diary-teaser button, .back-link { padding: 0; border: 0; background: transparent; color: #9b7856; font-size: 11px; cursor: pointer; }
 .app-footer {
+  flex: 0 0 auto;
   display: flex;
   justify-content: space-between;
   padding: 14px 0;
@@ -344,7 +340,23 @@ button { color: inherit; }
 .app-footer b { color: #d28763; }
 .mobile-switch { display: none; }
 .info-panel { max-width: 880px; min-height: 65vh; margin: 0 auto; padding: 27px 32px; }
-.back-link { margin-bottom: 20px; }
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 20px;
+  padding: 10px 14px;
+  border: 1px solid #e8dfd2;
+  border-radius: 12px;
+  background: #fffaf1;
+  color: #806344;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.back-link svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.back-link:hover { transform: translateY(-1px); border-color: #d7b797; background: #f8eddf; box-shadow: 0 4px 12px #856a4818; }
+.back-link:focus-visible { outline: 3px solid #cfaa8770; outline-offset: 2px; }
 .section-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
 .section-heading > span {
   width: 44px;
@@ -440,17 +452,17 @@ button { color: inherit; }
   .app-main { grid-template-columns: 122px minmax(0, 1fr); gap: 18px; }
   .main-grid { grid-template-columns: minmax(380px, 1fr) minmax(300px, .85fr); gap: 15px; }
   .character-panel { padding: 14px; }
-  .chat-panel { max-height: calc(100vh - 158px); }
+  .scene-wrap { min-height: min(260px, 30vh); }
 }
 
 @media (max-width: 760px) {
   .app-shell { padding: 0 12px; }
-  .topbar { height: 66px; }
+  .topbar { height: 66px; flex-basis: 66px; }
   .brand { font-size: 15px; }
   .brand-mark { width: 33px; height: 33px; }
   .fiction-pill { padding: 7px 9px; font-size: 9px; }
   .profile-chip { display: none; }
-  .app-main { display: block; padding: 13px 0; }
+  .app-main { display: flex; flex-direction: column; padding: 8px 0 72px; }
   .side-nav {
     position: fixed;
     z-index: 5;
@@ -480,7 +492,6 @@ button { color: inherit; }
     font-size: 8px;
   }
   .side-nav button span { width: auto; font-size: 16px; vertical-align: 0; }
-  .nav-bottom { display: none; }
   .mobile-switch {
     display: flex;
     gap: 4px;
@@ -499,29 +510,33 @@ button { color: inherit; }
     font-size: 11px;
   }
   .mobile-switch button.active { background: #fffaf0; color: #5f554a; box-shadow: 0 2px 6px #66553b12; }
-  .main-grid { display: block; min-height: auto; }
+  .content-area { flex: 1; width: 100%; }
+  .main-grid { display: flex; height: calc(100% - 48px); min-height: 0; flex-direction: column; }
   .main-grid .chat-panel, .main-grid .character-column { display: none; }
   .main-grid.mobile-chat .chat-panel {
-    min-height: calc(100dvh - 178px);
-    max-height: calc(100dvh - 178px);
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
     display: flex;
   }
-  .main-grid.mobile-lumi .character-column { min-height: calc(100dvh - 178px); display: flex; }
+  .main-grid.mobile-lumi .character-column { min-height: 0; display: flex; overflow: auto; }
   .main-grid.mobile-lumi .character-panel { min-height: 0; }
   .scene-wrap { height: 44dvh; min-height: 250px; max-height: 470px; }
   .diary-teaser { margin-top: 11px; }
-  .info-panel { min-height: calc(100dvh - 155px); padding: 20px 17px 82px; }
+  .info-panel { min-height: 0; padding: 20px 17px 28px; }
   .section-heading h1 { font-size: 19px; }
-  .app-footer { gap: 12px; padding: 10px 2px 70px; font-size: 8px; }
-  .app-footer span:last-child { white-space: nowrap; }
+  .app-footer { display: none; }
   .messages { padding: 17px 13px; }
   .message { max-width: 94%; }
-  .chat-header { padding: 16px 15px 12px; }
+  .chat-header { padding: 13px 15px 10px; }
+  .demo-banner { margin-top: 7px; padding: 6px 10px; }
+  .composer-hint { padding: 5px 7px; }
 }
 
 @media (max-width: 380px) {
   .side-nav button { min-width: 42px; padding-right: 3px; padding-left: 3px; }
   .scene-wrap { min-height: 230px; }
   .character-caption { align-items: flex-start; }
-  .mood-pill { padding: 7px 8px; font-size: 9px; }
+  .mood-pill { padding: 7px 8px; font-size: 11px; }
 }
