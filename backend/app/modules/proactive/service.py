@@ -116,7 +116,7 @@ async def scheduler_loop() -> None:
                 timezone_name = _state(db, "timezone", settings.app_timezone)
                 now = datetime.now(timezone.utc)
                 decay_mood_once_per_day(db, now, timezone_name)
-                advance_story(db, now, timezone_name)
+                await advance_story(db, now, timezone_name)
                 await create_proactive_message(db)
                 last_news = _state(db, "news_last_attempt", "")
                 due_news = True

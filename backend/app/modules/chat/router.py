@@ -12,6 +12,7 @@ from app.models import Adaptation, Character, Conversation, Memory, Message, Moo
 from app.modules.ai.service import AIBudgetExceeded, AIUnavailable, estimated_spend, generate_reply
 from app.modules.chat.service import create_conversation, get_or_create_current_conversation, serialize_conversation
 from app.modules.memory.service import retrieve_relevant_memories
+from app.modules.news.service import is_configured_news_url
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 archive_router = APIRouter(prefix="/api/chats", tags=["chat archive"])
@@ -80,7 +81,7 @@ async def _send_message(conversation_id: int, payload: SendMessage, db: Session)
     news_context = ""
     if payload.news_id is not None:
         item = db.get(NewsItem, payload.news_id)
-        if item is None:
+        if item is None or not is_configured_news_url(item.url):
             raise HTTPException(404, "Эта новость больше не найдена в кэше")
         news_context = f"Заголовок: {item.title}. Краткое описание: {item.summary}. Источник: {item.source}. Ссылка: {item.url}"
     memories = retrieve_relevant_memories(db, content)

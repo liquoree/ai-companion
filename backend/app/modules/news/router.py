@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.models import NewsItem
-from app.modules.news.service import refresh_news
+from app.modules.news.service import is_configured_news_url, refresh_news
 
 router = APIRouter(prefix="/api/news", tags=["news"])
 
@@ -18,7 +18,8 @@ def _serialize(item: NewsItem) -> dict:
 
 @router.get("")
 def list_news(db: Session = Depends(get_db)):
-    items = db.scalars(select(NewsItem).order_by(NewsItem.published_at.desc().nullslast()).limit(40)).all()
+    cached = db.scalars(select(NewsItem).order_by(NewsItem.published_at.desc().nullslast()).limit(200)).all()
+    items = [item for item in cached if is_configured_news_url(item.url)][:40]
     return {"items": [_serialize(item) for item in items], "source_available": bool(items)}
 
 
@@ -28,5 +29,6 @@ async def update_news(db: Session = Depends(get_db)):
         count = await refresh_news(db)
     except Exception as exc:
         raise HTTPException(503, "Источник новостей временно недоступен; сохранённый кэш не изменён") from exc
-    items = db.scalars(select(NewsItem).order_by(NewsItem.published_at.desc().nullslast()).limit(40)).all()
+    cached = db.scalars(select(NewsItem).order_by(NewsItem.published_at.desc().nullslast()).limit(200)).all()
+    items = [item for item in cached if is_configured_news_url(item.url)][:40]
     return {"updated": count, "items": [_serialize(item) for item in items]}

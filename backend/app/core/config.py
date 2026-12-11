@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     demo_proactive_interval_seconds: int = Field(default=60, ge=10, le=86400)
     proactive_interval_seconds: int = Field(default=21600, ge=21600, le=604800)
     proactive_max_per_day: int = Field(default=2, ge=1, le=2)
-    news_rss_url: str = "https://www.ras.ru/news/newslist/RssFeeder.aspx?Name=scientificactivity"
+    news_rss_urls: str = "https://ptzgovorit.ru/rss.xml"
     news_refresh_seconds: int = Field(default=21600, ge=300, le=604800)
     frontend_origin: str = "http://localhost:5173"
 
