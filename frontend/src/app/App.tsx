@@ -7,18 +7,20 @@ import { loadNews, refreshNews } from '../modules/news/api'
 import type { NewsItem } from '../modules/news/api'
 import { loadAdaptation, resetAdaptation, updateAdaptation } from '../modules/adaptation/api'
 import type { AdaptationKey, AdaptationState } from '../modules/adaptation/api'
+import { AppIcon } from '../shared/AppIcon'
+import type { AppIconName } from '../shared/AppIcon'
 
 type Section = 'chat' | 'profile' | 'diary' | 'news' | 'memory' | 'settings'
 type Overview = { demo_mode: boolean; ai_configured: boolean; mood: number; memory_count: number; message_count: number; estimated_spend_rub: number; budget_rub: number }
 const CharacterPanel = lazy(() => import('../modules/character/CharacterPanel').then((module) => ({ default: module.CharacterPanel })))
 
-const nav: Array<{ key: Section; label: string; icon: string }> = [
-  { key: 'chat', label: 'Болталка', icon: '☁' },
-  { key: 'profile', label: 'О Луми', icon: '🦊' },
-  { key: 'diary', label: 'Истории', icon: '✎' },
-  { key: 'news', label: 'Новости', icon: '☼' },
-  { key: 'memory', label: 'Память', icon: '♡' },
-  { key: 'settings', label: 'Настройки', icon: '⚙' },
+const nav: Array<{ key: Section; label: string; icon: AppIconName }> = [
+  { key: 'chat', label: 'Болталка', icon: 'chat' },
+  { key: 'profile', label: 'О Луми', icon: 'fox' },
+  { key: 'diary', label: 'Истории', icon: 'book' },
+  { key: 'news', label: 'Новости', icon: 'sparkles' },
+  { key: 'memory', label: 'Память', icon: 'heart' },
+  { key: 'settings', label: 'Настройки', icon: 'settings' },
 ]
 
 export function App() {
@@ -89,15 +91,15 @@ export function App() {
     <div className="app-shell">
       <header className="topbar">
         <a className="brand" href="#home" onClick={(event) => { event.preventDefault(); setSection('chat') }}>
-          <span className="brand-mark">✿</span><span>AI companion<small>ТВОЙ ДРУГ ИЗ КАРЕЛИИ</small></span>
+          <span className="brand-mark"><AppIcon name="flower" /></span><span>AI companion<small>ТВОЙ ДРУГ ИЗ КАРЕЛИИ</small></span>
         </a>
-        <div className="topbar-right"><span className="fiction-pill">Персонаж на базе ИИ</span><span className="profile-chip">✦</span></div>
+        <div className="topbar-right"><span className="fiction-pill">Персонаж на базе ИИ</span><span className="profile-chip"><AppIcon name="sparkles" /></span></div>
       </header>
 
       <main className="app-main">
         <nav className="side-nav" aria-label="Разделы">
           {nav.map((item) => <button key={item.key} className={section === item.key ? 'selected' : ''}
-            onClick={() => setSection(item.key)}><span>{item.icon}</span>{item.label}</button>)}
+            onClick={() => setSection(item.key)}><span className="nav-icon"><AppIcon name={item.icon} /></span>{item.label}</button>)}
         </nav>
 
         <div className={`content-area ${section === 'chat' ? 'chat-content-area' : ''}`}>
@@ -113,7 +115,7 @@ export function App() {
                 <Suspense fallback={<div className="character-loading">Луми готовится выйти на сцену…</div>}>
                   <CharacterPanel moodValue={overview?.mood} />
                 </Suspense>
-                <div className="diary-teaser"><span>Из жизни Луми</span><p>«Сойка Ийри показала мне тихую тропу у ручья. Там так приятно журчит вода!»</p><button onClick={() => setSection('diary')}>Читать истории <span>→</span></button></div>
+                <div className="diary-teaser"><span>Из жизни Луми</span><p>«Сойка Ийри показала мне тихую тропу у ручья. Там так приятно журчит вода!»</p><button onClick={() => setSection('diary')}>Читать истории <AppIcon name="external" /></button></div>
               </div>
             </div>
           </> : <section className="info-panel">
@@ -122,13 +124,13 @@ export function App() {
               Вернуться в чат
             </button>
             {section === 'diary' && <>
-              <div className="section-heading"><span>✎</span><div><h1>Дневник Луми</h1><p>Маленькие истории из жизни лисёнка</p></div></div>
+              <div className="section-heading"><span><AppIcon name="book" /></span><div><h1>Дневник Луми</h1><p>Маленькие истории из жизни лисёнка</p></div></div>
               <p className="fiction-note">Это вымышленные истории Луми. Реальные новости находятся отдельно.</p>
               {events.map((event) => <article className="story-card" key={event.id}><time>{event.event_date}</time><h2>{event.title}</h2><p>{event.detail}</p></article>)}
               {!events.length && !panelError && <p className="empty-state">Новая история появится сегодня.</p>}
             </>}
             {section === 'profile' && profile && <>
-              <div className="section-heading"><span>🦊</span><div><h1>Знакомься, {profile.name}!</h1><p>{profile.species} из {profile.city}, {profile.region}</p></div></div>
+              <div className="section-heading"><span><AppIcon name="fox" /></span><div><h1>Знакомься, {profile.name}!</h1><p>{profile.species} из {profile.city}, {profile.region}</p></div></div>
               <article className="story-card"><h2>О Луми</h2><p>{profile.bio}</p></article>
               <article className="story-card"><h2>Характер и интересы</h2><p>{profile.traits}. Любит {profile.interests}.</p></article>
               <article className="story-card"><h2>Друзья</h2><p>{profile.friends}</p></article>
@@ -137,18 +139,18 @@ export function App() {
               {moodHistory.slice(0, 8).map((item, index) => <div className="history-row" key={`${item.created_at}-${index}`}><span>{item.value}/100</span><p>{item.reason}</p></div>)}
             </>}
             {section === 'news' && <>
-              <div className="section-heading"><span>☼</span><div><h1>Интересное вокруг</h1><p>Новости науки и природы из настоящих источников</p></div></div>
+              <div className="section-heading"><span><AppIcon name="sun" /></span><div><h1>Интересное вокруг</h1><p>Новости науки и природы из настоящих источников</p></div></div>
               <button className="soft-action" onClick={() => void doRefreshNews()} disabled={refreshing}>{refreshing ? 'Проверяю…' : 'Обновить ленту'}</button>
-              {news.map((item) => <article className="news-card" key={item.id}><div className="news-source">{item.source} · {item.published_at ? new Date(item.published_at).toLocaleDateString('ru-RU') : 'дата не указана'}</div><h2>{item.title}</h2><p>{item.summary || 'Откройте источник, чтобы прочитать материал.'}</p><a href={item.url} target="_blank" rel="noreferrer">Перейти к источнику ↗</a><button className="discuss-button" onClick={() => { setNewsContext(item); setSection('chat') }}>Обсудить с Луми</button></article>)}
+              {news.map((item) => <article className="news-card" key={item.id}><div className="news-source">{item.source} · {item.published_at ? new Date(item.published_at).toLocaleDateString('ru-RU') : 'дата не указана'}</div><h2>{item.title}</h2><p>{item.summary || 'Откройте источник, чтобы прочитать материал.'}</p><a href={item.url} target="_blank" rel="noreferrer">Перейти к источнику <AppIcon name="external" /></a><button className="discuss-button" onClick={() => { setNewsContext(item); setSection('chat') }}>Обсудить с Луми</button></article>)}
               {!news.length && !panelError && <p className="empty-state">Пока нет загруженных новостей. Нажмите «Обновить ленту».</p>}
             </>}
             {section === 'memory' && <>
-              <div className="section-heading"><span>♡</span><div><h1>Что Луми запомнил</h1><p>Важные факты, которые помогают продолжить разговор</p></div></div>
-              {memories.map((item) => <article className="memory-card" key={item.id}><span>✦</span><p>{item.fact}</p><button onClick={() => void removeMemory(item.id)} aria-label="Удалить воспоминание">×</button></article>)}
+              <div className="section-heading"><span><AppIcon name="heart" /></span><div><h1>Что Луми запомнил</h1><p>Важные факты, которые помогают продолжить разговор</p></div></div>
+              {memories.map((item) => <article className="memory-card" key={item.id}><span className="memory-category">{item.category === 'event' ? 'Событие' : item.category === 'interest' ? 'Интерес' : 'Факт'}</span><p>{item.fact}</p><button onClick={() => void removeMemory(item.id)} aria-label="Удалить воспоминание"><AppIcon name="close" /></button></article>)}
               {!memories.length && !panelError && <p className="empty-state">Пока нет воспоминаний. Расскажи Луми о своих интересах.</p>}
             </>}
             {section === 'settings' && <>
-              <div className="section-heading"><span>⚙</span><div><h1>Как общается Луми</h1><p>Настройки меняются только в заданных пределах</p></div></div>
+              <div className="section-heading"><span><AppIcon name="settings" /></span><div><h1>Как общается Луми</h1><p>Настройки меняются только в заданных пределах</p></div></div>
               {adaptation && (Object.entries(adaptation) as Array<[AdaptationKey, { value: number; reason: string }]>).map(([key, item]) => {
                 const labels: Record<AdaptationKey, string> = { brevity: 'Краткость ответов', initiative: 'Инициативность', curiosity: 'Любопытство к темам' }
                 return <label className="setting-card" key={key}><span>{labels[key]}</span><output>{Math.round(item.value * 100)}%</output><input type="range" min="0" max="100" value={Math.round(item.value * 100)} onChange={(event) => void setPreference(key, Number(event.target.value) / 100)} /><small>{item.reason}</small></label>
@@ -168,7 +170,7 @@ export function App() {
           </section>}
         </div>
       </main>
-      <footer className="app-footer"><span>Луми — вымышленный ИИ-персонаж из Петрозаводска, Карелия</span><span>Сделано с теплом <b>✿</b></span></footer>
+      <footer className="app-footer"><span>Луми — вымышленный ИИ-персонаж из Петрозаводска, Карелия</span><span>Сделано с теплом <b><AppIcon name="flower" /></b></span></footer>
     </div>
   )
 }

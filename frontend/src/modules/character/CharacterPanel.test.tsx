@@ -16,7 +16,8 @@ describe('character animation controls', () => {
 
   it('pauses automatic animation for a chosen emotion and resumes it with Auto', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 200 })))
-    render(<CharacterPanel />)
+    const { container } = render(<CharacterPanel />)
+    expect(container.querySelectorAll('.animation-button svg')).toHaveLength(5)
 
     const autoButton = screen.getByRole('button', { name: 'Включить автоматическую смену эмоций' })
     const joyButton = screen.getByRole('button', { name: /Радость/ })

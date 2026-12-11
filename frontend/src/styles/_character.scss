@@ -1,0 +1,81 @@
+@use "./tokens" as *;
+.character-column { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.character-panel { flex: 1; position: relative; display: flex; flex-direction: column; overflow: hidden; padding: 18px 20px 14px; }
+.scene-wrap {
+  flex: 1;
+  height: 31vh;
+  min-height: 260px;
+  max-height: calc(100dvh - 445px);
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #e9dfcb;
+}
+.scene-wrap canvas { display: block; }
+.character-caption { display: flex; align-items: center; justify-content: space-between; margin: 17px 3px 0; }
+.character-title { font: 800 30px #{$font-display}; letter-spacing: -.7px; }
+.sparkle { display: inline-flex; color: #c39a61; vertical-align: 5px; }
+.sparkle .app-icon { width: 16px; height: 16px; }
+.character-place { margin-top: 2px; color: #817364; font-size: 13px; }
+.mood-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 99px;
+  background: #edf0e4;
+  color: #71805f;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+.mood-pill .mood-dot { width: 6px; height: 6px; margin: 0; box-shadow: none; }
+.activity-note { margin: 11px 3px 8px; padding: 10px 12px; border-radius: 12px; background: #f5f0e5; color: #716351; font-size: 14px; }
+.activity-note strong { color: #786953; }
+.animation-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 4px 3px 8px; color: #6a5a48; font-size: 14px; font-weight: 700; }
+.animation-heading span { color: #a79a89; font-size: 12px; font-weight: 400; }
+.animation-row { display: flex; justify-content: space-between; gap: 6px; }
+.animation-button {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 3px 6px;
+  border: 1px solid #eee6d9;
+  border-radius: 12px;
+  background: #fffdf8;
+  cursor: pointer;
+  transition: .18s ease;
+}
+.animation-button:hover, .animation-button.active { border-color: #d6ad88; background: #fbefe3; }
+.animation-button span { display: grid; place-items: center; color: #bc7953; line-height: 1.2; }
+.animation-button span .app-icon { width: 22px; height: 22px; }
+.animation-button small { display: block; margin-top: 4px; color: #938579; font-size: 12px; }
+.auto-button span { color: #829271; }
+.mood-reason { margin: 9px 3px 0; color: #8f8274; font-size: 12px; }
+.scene-mood-name {
+  position: absolute;
+  top: 28px;
+  left: 31px;
+  padding: 7px 10px;
+  border-radius: 99px;
+  background: #fff9edcc;
+  color: #81694f;
+  font-size: 12px;
+  backdrop-filter: blur(8px);
+}
+.diary-teaser { padding: 14px 17px; background: #f5f0e5; }
+.diary-teaser > span { color: #94643e; font-size: 12px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
+.diary-teaser p { margin: 6px 0 9px; color: #65584a; font: 600 14px/1.5 #{$font-display}; }
+.diary-teaser button, .back-link { padding: 0; border: 0; background: transparent; color: #806344; font-size: 14px; cursor: pointer; }
+.diary-teaser button { display: inline-flex; align-items: center; gap: 6px; }
+.diary-teaser button .app-icon { width: 16px; height: 16px; }
+.app-footer {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-top: 1px solid rgba(123, 98, 72, .12);
+  color: #aaa092;
+  font-size: 12px;
+}
+.app-footer b { display: inline-flex; vertical-align: middle; color: #d28763; }
+.app-footer b .app-icon { width: 14px; height: 14px; }
+.mobile-switch { display: none; }

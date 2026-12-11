@@ -2,12 +2,14 @@ import { Component, type ErrorInfo, type ReactNode, useEffect, useRef, useState 
 import { loadCharacter } from './api'
 import { FoxScene } from './FoxScene'
 import type { CharacterProfile, MoodState } from './types'
+import { AppIcon } from '../../shared/AppIcon'
+import type { AppIconName } from '../../shared/AppIcon'
 
-const moods: Array<{ key: MoodState; label: string; icon: string }> = [
-  { key: 'joy', label: 'Радость', icon: '✦' },
-  { key: 'surprise', label: 'Удивление', icon: '✧' },
-  { key: 'sleepy', label: 'Сонный', icon: '☾' },
-  { key: 'calm', label: 'Спокойствие', icon: '≈' },
+const moods: Array<{ key: MoodState; label: string; icon: AppIconName }> = [
+  { key: 'joy', label: 'Радость', icon: 'joy' },
+  { key: 'surprise', label: 'Удивление', icon: 'surprise' },
+  { key: 'sleepy', label: 'Сонный', icon: 'sleepy' },
+  { key: 'calm', label: 'Спокойствие', icon: 'calm' },
 ]
 
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -90,7 +92,7 @@ export function CharacterPanel({ moodValue }: { moodValue?: number }) {
       <div className="scene-wrap"><SceneBoundary><FoxScene mood={moodExpression} animation={animation} /></SceneBoundary></div>
       <div className="character-caption">
         <div>
-          <div className="character-title">{character?.name ?? 'Луми'} <span className="sparkle">✦</span></div>
+          <div className="character-title">{character?.name ?? 'Луми'} <span className="sparkle"><AppIcon name="joy" /></span></div>
           <div className="character-place">Лисёнок из Петрозаводска</div>
         </div>
         <div className="mood-pill"><span className="mood-dot" />{currentLabel.toLowerCase()}</div>
@@ -101,11 +103,11 @@ export function CharacterPanel({ moodValue }: { moodValue?: number }) {
         {moods.map((item) => (
           <button key={item.key} type="button" className={`animation-button ${animation === item.key ? 'active' : ''}`}
             aria-pressed={animation === item.key} onClick={() => playMood(item.key)}>
-            <span>{item.icon}</span><small>{item.label}</small>
+            <span><AppIcon name={item.icon} /></span><small>{item.label}</small>
           </button>
         ))}
         <button type="button" className={`animation-button auto-button ${autoPlay ? 'active' : ''}`} onClick={resumeAutoPlay} aria-label="Включить автоматическую смену эмоций" aria-pressed={autoPlay}>
-          <span>↻</span><small>Авто</small>
+          <span><AppIcon name="auto" /></span><small>Авто</small>
         </button>
       </div>
       <p className="mood-reason">{character?.mood_reason ?? 'Настроение меняется во время общения'}</p>

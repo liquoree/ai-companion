@@ -1,0 +1,78 @@
+@use "./tokens" as *;
+.chat-archive-view { flex: 1; min-height: 0; overflow: auto; padding: 20px 22px; animation: archive-enter .24s ease-out; }
+.chat-archive-view.show-day { animation-name: archive-enter-left; }
+.calendar-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.calendar-heading h2, .day-chat-list h2 { margin: 0; color: #594a3d; font: 800 17px #{$font-display}; }
+.calendar-heading p, .day-chat-list > p { margin: 4px 0 0; color: #a09587; font-size: 10px; }
+.calendar-month-controls { display: flex; gap: 5px; }
+.calendar-month-controls button, .archive-back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 31px;
+  height: 31px;
+  border: 1px solid #e9e1d5;
+  border-radius: 10px;
+  background: #fffaf2;
+  color: #8d7a64;
+  cursor: pointer;
+}
+.calendar-month-controls button:last-child svg { transform: rotate(180deg); }
+.calendar-month-title { margin: 17px 0 12px; color: #665645; font: 700 14px #{$font-display}; text-transform: capitalize; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.calendar-weekday { padding: 5px 0; color: #ac9f90; text-align: center; font-size: 9px; }
+.calendar-empty { aspect-ratio: 1; }
+.calendar-day {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: #817464;
+  font-size: 12px;
+  cursor: pointer;
+}
+.calendar-day:disabled { opacity: .35; cursor: default; }
+.calendar-day.has-chats { color: #4978b8; font-weight: 700; }
+.calendar-day.has-chats:hover, .calendar-day.selected { border-color: #c6d9f1; background: #edf4fc; }
+.calendar-day.today { box-shadow: inset 0 0 0 1px #e6d3b9; }
+.calendar-day i, .calendar-note span { width: 5px; height: 5px; border-radius: 50%; background: #5b8dcc; }
+.calendar-note { display: flex; align-items: center; gap: 7px; margin: 13px 0 0; color: #a09587; font-size: 9px; }
+.calendar-note span { flex: 0 0 auto; }
+.calendar-screen .empty-state { padding: 18px 4px; }
+.archive-back-button { width: auto; height: auto; margin: 0 0 16px; padding: 7px 10px; font-size: 10px; }
+.day-chat-list h2 { text-transform: capitalize; }
+.archived-chat-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid #eae2d7;
+  border-radius: 14px;
+  background: #fffdf8;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease;
+}
+.archived-chat-card:hover { transform: translateY(-1px); border-color: #d8c6ae; background: #fffaf0; }
+.archived-chat-icon { flex: 0 0 34px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; background: #f0eadf; color: #9a7958; }
+.archived-chat-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.archived-chat-copy { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.archived-chat-copy strong { color: #655443; font-size: 11px; }
+.archived-chat-copy small { color: #a89c8d; font-size: 9px; }
+.archived-chat-card time { color: #998b7c; font-size: 10px; }
+.archived-chat-chevron { color: #b19d86; font-size: 21px; line-height: 1; }
+.swipe-tip { margin-top: 17px; color: #b0a494; text-align: center; font-size: 9px; }
+@keyframes arrive { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0%, 80%, 100% { opacity: .35; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@keyframes archive-enter { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes archive-enter-left { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }

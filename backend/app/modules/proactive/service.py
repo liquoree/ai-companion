@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.models import Adaptation, AppState, Character, LifeEvent, Memory, Message
+from app.modules.chat.service import get_or_create_current_conversation
 from app.modules.ai.service import AIUnavailable, AIBudgetExceeded, generate_reply
 from app.modules.life_events.service import advance_story
 
@@ -76,8 +77,10 @@ async def _create_proactive_message(db: Session, force: bool = False) -> Message
         db.commit()
         return None
     number = count_today + 1
-    message = Message(role="assistant", content=answer.text, kind="proactive",
+    conversation = get_or_create_current_conversation(db)
+    message = Message(conversation_id=conversation.id, role="assistant", content=answer.text, kind="proactive",
                       source_key=f"proactive:{local_now.date().isoformat()}:{number}")
+    conversation.updated_at = now
     db.add(message)
     db.commit()
     db.refresh(message)
