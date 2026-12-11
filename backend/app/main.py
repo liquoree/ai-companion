@@ -11,7 +11,7 @@ from app.core.database import SessionLocal
 from app.models import Adaptation, Character, MoodEvent
 from app.modules.adaptation.router import DEFAULTS, router as adaptation_router
 from app.modules.character.router import router as character_router
-from app.modules.chat.router import router as chat_router
+from app.modules.chat.router import archive_router, router as chat_router
 from app.modules.life_events.router import router as life_events_router
 from app.modules.memory.router import router as memory_router
 from app.modules.news.router import router as news_router
@@ -52,3 +52,4 @@ app.add_middleware(CORSMiddleware, allow_origins=[settings.frontend_origin],
 for router in (system_router, character_router, chat_router, memory_router, adaptation_router,
                life_events_router, news_router, proactive_router):
     app.include_router(router)
+app.include_router(archive_router)

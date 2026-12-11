@@ -15,3 +15,21 @@ export interface SendResult {
   demo_mode: boolean
   estimated_spend_rub: number
 }
+
+export interface ConversationSummary {
+  id: number
+  day: string
+  created_at: string
+  updated_at: string
+  message_count: number
+}
+
+export interface MessagePage {
+  items: ChatMessage[]
+  has_more: boolean
+}
+
+export interface ChatDateEntry {
+  day: string
+  chat_count: number
+}

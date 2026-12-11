@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.models import (Adaptation, AdaptationLog, AppState, Character, LifeEvent,
+from app.models import (Adaptation, AdaptationLog, AppState, Character, Conversation, LifeEvent,
                         Memory, Message, MoodEvent, NewsItem, UsageRecord)
 from app.modules.ai.service import estimated_spend
 
@@ -36,7 +36,7 @@ def overview(db: Session = Depends(get_db)):
 
 @router.delete("/data")
 def clear_data(db: Session = Depends(get_db)):
-    for model in (Message, Memory, MoodEvent, LifeEvent, NewsItem, AdaptationLog):
+    for model in (Message, Conversation, Memory, MoodEvent, LifeEvent, NewsItem, AdaptationLog):
         db.execute(model.__table__.delete())
     for key, value in (("brevity", 0.55), ("initiative", 0.35), ("curiosity", 0.55)):
         row = db.get(Adaptation, key)

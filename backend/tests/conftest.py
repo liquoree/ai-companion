@@ -1,4 +1,5 @@
 import sys
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pytest
@@ -22,7 +23,7 @@ def db_session():
 
 
 @pytest.fixture
-def api_client(db_session):
+def api_client(db_session, monkeypatch):
     from fastapi.testclient import TestClient
     from app.core.database import get_db
     from app.main import app
@@ -31,6 +32,11 @@ def api_client(db_session):
         yield db_session
 
     app.dependency_overrides[get_db] = override_db
+    @asynccontextmanager
+    async def no_external_lifespan(_app):
+        yield
+
+    monkeypatch.setattr(app.router, "lifespan_context", no_external_lifespan)
     with TestClient(app) as client:
         yield client
     app.dependency_overrides.clear()
