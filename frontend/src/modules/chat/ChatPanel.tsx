@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useRef, useState } from 'react'
 import { loadMessages, loadNewMessages, sendMessage } from './api'
+import { mergeChatMessages } from './messages'
 import type { ChatMessage } from './types'
 import type { NewsItem } from '../news/api'
 
@@ -17,19 +18,32 @@ export function ChatPanel({ onMoodChange, demoMode, newsContext, onNewsContextUs
   const [error, setError] = useState('')
   const bottom = useRef<HTMLDivElement>(null)
   const lastId = useRef(0)
+  const polling = useRef(false)
+  const pendingSubmission = useRef<{ id: number; content: string } | null>(null)
 
   useEffect(() => {
     loadMessages().then((items) => {
-      setMessages(items)
-      lastId.current = items.at(-1)?.id ?? 0
+      setMessages((current) => mergeChatMessages(current, items))
+      lastId.current = Math.max(lastId.current, items.at(-1)?.id ?? 0)
     }).catch(() => setError('Не удалось загрузить переписку. Убедитесь, что backend запущен.'))
-    const poll = window.setInterval(() => {
-      loadNewMessages(lastId.current).then((items) => {
+    const poll = window.setInterval(async () => {
+      if (polling.current) return
+      polling.current = true
+      try {
+        const items = await loadNewMessages(lastId.current)
         if (items.length) {
-          setMessages((current) => [...current, ...items])
+          const pending = pendingSubmission.current
+          const visibleItems = pending
+            ? items.filter((item) => item.role !== 'user' || item.content !== pending.content)
+            : items
+          setMessages((current) => mergeChatMessages(current, visibleItems))
           lastId.current = Math.max(lastId.current, ...items.map((item) => item.id))
         }
-      }).catch(() => undefined)
+      } catch {
+        // A temporary network error should not interrupt the conversation.
+      } finally {
+        polling.current = false
+      }
     }, 5000)
     return () => window.clearInterval(poll)
   }, [])
@@ -40,16 +54,31 @@ export function ChatPanel({ onMoodChange, demoMode, newsContext, onNewsContextUs
     event.preventDefault()
     const content = draft.trim()
     if (!content || busy) return
+    const optimisticId = -Date.now()
+    pendingSubmission.current = { id: optimisticId, content }
+    const optimisticMessage: ChatMessage = {
+      id: optimisticId,
+      role: 'user',
+      content,
+      kind: 'chat',
+      status: 'pending',
+      created_at: new Date().toISOString(),
+    }
+    setMessages((current) => mergeChatMessages(current, [optimisticMessage]))
     setDraft('')
     setError('')
     setBusy(true)
     try {
       const result = await sendMessage(content, newsContext?.id)
-      setMessages((current) => [...current, result.user_message, result.reply])
-      lastId.current = result.reply.id
+      const sentMessages = [result.user_message, result.reply]
+      pendingSubmission.current = null
+      setMessages((current) => mergeChatMessages(current.filter((message) => message.id !== optimisticId), sentMessages))
+      lastId.current = Math.max(lastId.current, result.reply.id)
       onMoodChange(result.mood)
       onNewsContextUsed()
     } catch (reason) {
+      pendingSubmission.current = null
+      setMessages((current) => current.filter((message) => message.id !== optimisticId))
       setDraft(content)
       setError(reason instanceof Error ? reason.message : 'Ответ не пришёл. Попробуйте ещё раз.')
     } finally { setBusy(false) }
@@ -72,7 +101,7 @@ export function ChatPanel({ onMoodChange, demoMode, newsContext, onNewsContextUs
           <article key={message.id} className={`message ${message.role === 'user' ? 'from-user' : 'from-lumi'}`}>
             {message.role === 'assistant' && <span className="message-avatar">Л</span>}
             <div className="message-bubble">
-              {message.kind === 'proactive' && <span className="message-kind">Луми написал сам</span>}
+              {message.kind === 'proactive' && <span className="message-kind">Луми написал тебе</span>}
               <p>{message.content}</p>
             </div>
             {message.role === 'user' && <span className="message-avatar user-avatar">Я</span>}

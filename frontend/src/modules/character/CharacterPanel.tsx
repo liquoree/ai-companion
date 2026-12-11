@@ -40,7 +40,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
 export function CharacterPanel({ moodValue }: { moodValue?: number }) {
   const [character, setCharacter] = useState<CharacterProfile | null>(null)
   const [animation, setAnimation] = useState<MoodState>('calm')
-  const [manual, setManual] = useState(false)
+  const [autoPlay, setAutoPlay] = useState(true)
   const manualTimer = useRef<number | null>(null)
 
   useEffect(() => {
@@ -50,11 +50,7 @@ export function CharacterPanel({ moodValue }: { moodValue?: number }) {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ timezone }),
     }).catch(() => undefined)
-    const timer = window.setInterval(() => {
-      if (!manual) setAnimation((current) => moods[(moods.findIndex((item) => item.key === current) + 1) % moods.length].key)
-    }, 11000)
-    return () => window.clearInterval(timer)
-  }, [manual])
+  }, [])
 
   const currentMood = moodValue ?? character?.mood ?? 60
   const moodExpression: MoodState = currentMood >= 75 ? 'joy' : currentMood <= 35 ? 'sleepy' : currentMood <= 48 ? 'surprise' : 'calm'
@@ -63,16 +59,30 @@ export function CharacterPanel({ moodValue }: { moodValue?: number }) {
 
   useEffect(() => {
     setAnimation(moodExpression)
-    setManual(false)
+    setAutoPlay(true)
   }, [moodExpression])
+
+  useEffect(() => {
+    if (!autoPlay) return
+    const timer = window.setInterval(() => {
+      setAnimation((current) => moods[(moods.findIndex((item) => item.key === current) + 1) % moods.length].key)
+    }, 11000)
+    return () => window.clearInterval(timer)
+  }, [autoPlay])
 
   useEffect(() => () => { if (manualTimer.current !== null) window.clearTimeout(manualTimer.current) }, [])
 
   function playMood(key: MoodState) {
-    setManual(true)
+    setAutoPlay(false)
     setAnimation(key)
     if (manualTimer.current !== null) window.clearTimeout(manualTimer.current)
-    manualTimer.current = window.setTimeout(() => setManual(false), 6000)
+    manualTimer.current = window.setTimeout(() => setAutoPlay(true), 6000)
+  }
+
+  function resumeAutoPlay() {
+    if (manualTimer.current !== null) window.clearTimeout(manualTimer.current)
+    setAnimation((current) => moods[(moods.findIndex((item) => item.key === current) + 1) % moods.length].key)
+    setAutoPlay(true)
   }
 
   return (
@@ -85,7 +95,8 @@ export function CharacterPanel({ moodValue }: { moodValue?: number }) {
         </div>
         <div className="mood-pill"><span className="mood-dot" />{currentLabel.toLowerCase()}</div>
       </div>
-      <div className="activity-note">Сейчас {character?.activity ?? 'разглядывает карту лесных троп'}</div>
+      <div className="activity-note"><strong>Сегодня:</strong> {character?.activity ?? 'гуляет по лесным тропам'}</div>
+      <div className="animation-heading">Эмоции Луми <span>Нажми, чтобы увидеть реакцию</span></div>
       <div className="animation-row" aria-label="Анимации Луми">
         {moods.map((item) => (
           <button key={item.key} type="button" className={`animation-button ${animation === item.key ? 'active' : ''}`}
@@ -93,7 +104,7 @@ export function CharacterPanel({ moodValue }: { moodValue?: number }) {
             <span>{item.icon}</span><small>{item.label}</small>
           </button>
         ))}
-        <button type="button" className="animation-button auto-button" onClick={() => { if (manualTimer.current !== null) window.clearTimeout(manualTimer.current); setManual(false) }} aria-label="Включить смену анимаций">
+        <button type="button" className={`animation-button auto-button ${autoPlay ? 'active' : ''}`} onClick={resumeAutoPlay} aria-label="Включить автоматическую смену эмоций" aria-pressed={autoPlay}>
           <span>↻</span><small>Авто</small>
         </button>
       </div>
