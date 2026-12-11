@@ -1,0 +1,10 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.34,<1
+pydantic-settings>=2.7,<3
+sqlalchemy>=2.0,<3
+alembic>=1.14,<2
+openai>=1.60,<3
+feedparser>=6.0,<7
+httpx>=0.28,<1
+tzdata>=2025.1
+pytest>=8.3,<9

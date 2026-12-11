@@ -1,0 +1,32 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.models import NewsItem
+from app.modules.news.service import refresh_news
+
+router = APIRouter(prefix="/api/news", tags=["news"])
+
+
+def _serialize(item: NewsItem) -> dict:
+    return {"id": item.id, "title": item.title, "summary": item.summary,
+            "url": item.url, "source": item.source,
+            "published_at": item.published_at.isoformat() if item.published_at else None,
+            "fetched_at": item.fetched_at.isoformat() if item.fetched_at else None}
+
+
+@router.get("")
+def list_news(db: Session = Depends(get_db)):
+    items = db.scalars(select(NewsItem).order_by(NewsItem.published_at.desc().nullslast()).limit(40)).all()
+    return {"items": [_serialize(item) for item in items], "source_available": bool(items)}
+
+
+@router.post("/refresh")
+async def update_news(db: Session = Depends(get_db)):
+    try:
+        count = await refresh_news(db)
+    except Exception as exc:
+        raise HTTPException(503, "Источник новостей временно недоступен; сохранённый кэш не изменён") from exc
+    items = db.scalars(select(NewsItem).order_by(NewsItem.published_at.desc().nullslast()).limit(40)).all()
+    return {"updated": count, "items": [_serialize(item) for item in items]}
